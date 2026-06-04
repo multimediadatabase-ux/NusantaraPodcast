@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suara Cilik Nusantara - Media Pembelajaran Interaktif Siswa Sekolah Dasar</title>
+    <!-- Tailwind CSS untuk tata letak modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti untuk selebrasi siaran sukses -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- html2pdf.js untuk cetak sertifikat penyiar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            /* Apple Classic/Modern System Font Stack */
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            letter-spacing: -0.015em;
+        }
+        .title-font {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        .bouncy-animation {
+            animation: bounce 3s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes stickerFly {
+            0% { transform: translateY(50px) scale(0.3) rotate(0deg); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translateY(-240px) scale(1.4) rotate(360deg); opacity: 0; }
+        }
+        .sticker-fly {
+            animation: stickerFly 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* TV Frame Overlays - Premium Apple Display Aesthetic */
+        .frame-merah-putih {
+            border: 12px solid #ef4444 !important;
+            box-shadow: inset 0 0 0 4px #ffffff, 0 20px 40px -10px rgba(0, 0, 0, 0.25);
+        }
+        .frame-neon {
+            border: 12px solid #10b981 !important;
+            box-shadow: inset 0 0 20px #10b981, 0 15px 30px rgba(16, 185, 129, 0.3);
+        }
+        /* Custom sleek scrollbar style */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 9999px;
+        }
+        /* Elegant Apple-like subtle gradient mesh background */
+        .apple-bg {
+            background-color: #f5f5f7;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,0) 0, #f4f4f6 100%),
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,0.08) 0, transparent 50%),
+                radial-gradient(at 100% 100%, hsla(339,49%,30%,0.04) 0, transparent 50%),
+                radial-gradient(at 0% 100%, hsla(142,45%,30%,0.05) 0, transparent 50%);
+        }
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="apple-bg min-h-screen text-slate-800 flex flex-col justify-between overflow-x-hidden select-none">
+
+    <!-- TOAST NOTIFICATION FOR KIDS -->
+    <div id="toastNotification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform -translate-y-20 opacity-0 transition-all duration-500 max-w-sm w-[90%] bg-white/90 backdrop-blur-md border border-slate-200 rounded-[22px] p-4 shadow-2xl flex items-center justify-center gap-3 text-center">
+        <div class="bg-indigo-50 text-indigo-600 p-2 rounded-[14px] text-lg flex items-center justify-center">
+            <i class="fa-solid fa-microphone-lines animate-pulse"></i>
+        </div>
+        <p id="toastText" class="text-xs font-semibold text-slate-700"></p>
+    </div>
+
+    <!-- VISUAL CONGRATULATIONS MODAL -->
+    <div id="congratsModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white/95 backdrop-blur-md rounded-[32px] border border-slate-200 max-w-md w-full p-8 text-center space-y-6 shadow-2xl animate-fadeIn">
+            <div class="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-sm border border-emerald-100">
+                <i class="fa-solid fa-trophy animate-bounce"></i>
+            </div>
+            <div class="space-y-2">
+                <h3 class="title-font text-2xl text-slate-900 font-bold">Selamat, Presenter Hebat! 🎉</h3>
+                <p class="text-sm text-slate-500 leading-relaxed font-semibold">
+                    "Kamu telah berhasil menyelesaikan rekaman podcast pertama kamu dengan sangat baik! Suaramu membawa pesan nilai luhur Pancasila yang luar biasa bagi seluruh anak Indonesia."
+                </p>
+            </div>
+            <button onclick="closeCongratsModal()" class="w-full py-3.5 bg-slate-900 hover:bg-black text-white font-semibold rounded-[16px] text-xs tracking-wide shadow-md transition-all">
+                Tonton Hasil Siaranku! <i class="fa-solid fa-circle-arrow-right ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <main class="flex-grow flex items-center justify-center p-4 w-full">
+
+        <!-- ==================== STAGE 0: ONBOARDING / BIODATA PENYIAR ==================== -->
+        <section id="stage-welcome" class="w-full max-w-lg glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+            <div class="absolute -top-12 -left-12 w-28 h-28 bg-indigo-200/40 rounded-full opacity-50 blur-lg"></div>
+            <div class="absolute -bottom-12 -right-12 w-28 h-28 bg-emerald-200/40 rounded-full opacity-50 blur-lg"></div>
+            
+            <div class="flex justify-center gap-2.5 items-center">
+                <span class="text-3xl text-indigo-500 animate-pulse"><i class="fa-solid fa-radio"></i></span>
+                <span class="text-3xl text-rose-500 bouncy-animation"><i class="fa-solid fa-microphone-lines"></i></span>
+            </div>
+
+            <div class="space-y-1">
+                <h1 class="title-font text-2xl sm:text-3xl text-slate-900 tracking-tight leading-none font-bold">SUARA CILIK</h1>
+                <h2 class="title-font text-lg sm:text-xl text-indigo-600 tracking-tight leading-none font-bold">Nusantara Podcast</h2>
+                <p class="text-[10px] text-slate-400 font-bold tracking-wider uppercase mt-1">Media Pembelajaran Interaktif Siswa Sekolah Dasar • Pendidikan Pancasila</p>
+            </div>
+
+            <!-- Identity Input and Photo Upload Grid -->
+            <div class="space-y-5 text-center">
+                <div class="grid grid-cols-1 gap-4 items-center justify-center">
+                    <!-- Photo Upload Card -->
+                    <div class="flex flex-col items-center justify-center space-y-2">
+                        <span class="text-[11px] font-bold text-slate-500"><i class="fa-solid fa-camera"></i> Foto Presenter:</span>
+                        <div class="relative w-20 h-20 rounded-[20px] border border-dashed border-slate-300 bg-white/50 flex items-center justify-center overflow-hidden cursor-pointer group hover:border-indigo-400 transition-all mx-auto shadow-sm">
+                            <img id="profilePhotoPreview" src="" class="hidden w-full h-full object-cover">
+                            <div id="photoPlaceholder" class="text-center text-slate-400 p-1 flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-plus text-base"></i>
+                                <span class="text-[8px] font-semibold mt-1">Unggah Foto</span>
+                            </div>
+                            <input type="file" id="profilePhotoInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handlePhotoUpload(this)">
+                        </div>
+                    </div>
+
+                    <!-- Input Fields -->
+                    <div class="space-y-3.5 max-w-sm mx-auto w-full">
+                        <div class="grid grid-cols-1 gap-3 text-xs">
+                            <div class="space-y-1">
+                                <label for="studentName" class="block font-bold text-slate-500 text-left pl-1"><i class="fa-solid fa-user-astronaut mr-1 text-indigo-500"></i> Nama Penyiar:</label>
+                                <input type="text" id="studentName" placeholder="Contoh: Siti Aminah" class="w-full p-3 font-semibold rounded-[14px] border border-slate-200 focus:border-indigo-400 focus:outline-none bg-white text-slate-700 text-center shadow-sm">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="studentClass" class="block font-bold text-slate-500 text-left pl-1"><i class="fa-solid fa-layer-group mr-1 text-indigo-500"></i> Pilih Kelas:</label>
+                                <select id="studentClass" class="w-full p-3 font-semibold rounded-[14px] border border-slate-200 focus:border-indigo-400 focus:outline-none bg-white text-slate-700 text-center shadow-sm">
+                                    <option value="">-- Pilih Kelas --</option>
+                                    <option value="Kelas 4">Kelas 4 SD</option>
+                                    <option value="Kelas 5">Kelas 5 SD</option>
+                                    <option value="Kelas 6">Kelas 6 SD</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1 text-xs">
+                            <label for="studentSchool" class="block font-bold text-slate-500 text-left pl-1"><i class="fa-solid fa-school mr-1 text-indigo-500"></i> Asal Sekolah:</label>
+                            <input type="text" id="studentSchool" placeholder="Contoh: SD Negeri 3 Cibiru" class="w-full p-3 font-semibold rounded-[14px] border border-slate-200 focus:border-indigo-400 focus:outline-none bg-white text-slate-700 text-center shadow-sm">
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="startOnboarding()" class="w-full max-w-sm mx-auto py-3.5 bg-slate-900 hover:bg-black text-white font-bold rounded-[16px] text-xs sm:text-sm tracking-wide shadow-lg transition-all transform hover:scale-[1.01] flex items-center justify-center gap-2">
+                    Masuk Studio Siaran <i class="fa-solid fa-circle-play"></i>
+                </button>
+            </div>
+            
+            <p class="text-[9px] text-slate-400 font-semibold"><i class="fa-solid fa-graduation-cap"></i> Media Pembelajaran Interaktif Siswa Sekolah Dasar • Pendidikan Pancasila</p>
+        </section>
+
+        <!-- ==================== STAGE 1: AVATAR SELECTION ==================== -->
+        <section id="stage-avatar" class="w-full max-w-4xl glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 space-y-6 hidden animate-fadeIn text-center">
+            <div class="space-y-1">
+                <p class="text-[9px] text-indigo-500 font-bold uppercase tracking-widest">Langkah 1 dari 3</p>
+                <h3 class="title-font text-xl sm:text-2xl text-slate-900 font-bold">Pilih Avatar Adat Nusantara</h3>
+                <p class="text-xs text-slate-400 font-semibold">Pilih karakter penyiar daerah yang akan mewakili suaramu menyampaikan berita kebaikan!</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="avatarCardsContainer">
+                <!-- Loaded dynamically -->
+            </div>
+
+            <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                <button onclick="goBackTo(0)" class="text-xs font-bold text-slate-400 hover:text-slate-600"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                <button onclick="confirmAvatarSelection()" id="nextToTopicBtn" class="bg-slate-200 text-slate-400 font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-not-allowed transition-all" disabled>
+                    Pilih Berita Kebaikan <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STAGE 2: TOPIC SELECTION ==================== -->
+        <section id="stage-topic" class="w-full max-w-4xl glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 space-y-6 hidden animate-fadeIn text-center">
+            <div class="space-y-1">
+                <p class="text-[9px] text-indigo-500 font-bold uppercase tracking-widest">Langkah 2 dari 3</p>
+                <h3 class="title-font text-xl sm:text-2xl text-slate-900 font-bold">Pilih Topik Berita Kebaikan</h3>
+                <p class="text-xs text-slate-400 font-semibold">Tentukan isu penting Pancasila yang ingin kamu siarkan hari ini!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="topicCardsContainer">
+                <!-- Dynamically loaded Topics -->
+            </div>
+
+            <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                <button onclick="goBackTo(1)" class="text-xs font-bold text-slate-400 hover:text-slate-600"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                <button onclick="confirmTopicSelection()" id="nextToStudioBtn" class="bg-slate-200 text-slate-400 font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-not-allowed transition-all" disabled>
+                    Masuk Ruang Rekam <i class="fa-solid fa-microphone ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STAGE 3: INTERACTIVE STUDIO RECORDING ==================== -->
+        <section id="stage-studio" class="w-full max-w-5xl glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 space-y-6 hidden animate-fadeIn text-center">
+            <div class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-100 pb-4 gap-4">
+                <div class="flex items-center gap-3 justify-center">
+                    <div id="studioAvatarThumbnail" class="w-12 h-12 rounded-full border border-slate-200 flex items-center justify-center overflow-hidden bg-white"></div>
+                    <div class="text-center sm:text-left">
+                        <span class="text-[8px] text-slate-400 font-bold uppercase tracking-wider">PODCAST STUDIO LIVE</span>
+                        <h4 id="studioBroadcasterName" class="title-font text-sm text-slate-800 leading-tight font-bold">Nama Siswa</h4>
+                    </div>
+                </div>
+                <!-- Mini visual equalizer and status badge -->
+                <div class="flex items-center gap-3 justify-center">
+                    <span id="recordingBadge" class="bg-slate-100 text-slate-500 text-[9px] font-bold px-3 py-1.5 rounded-full inline-flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-400" id="recPulseLight"></span> <span id="recStatusText">MIKROFON SIAP</span>
+                    </span>
+                    <button onclick="toggleAudio()" id="soundBtn" class="bg-white hover:bg-slate-50 text-slate-700 w-9 h-9 rounded-[12px] flex items-center justify-center transition-all border border-slate-200">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Studio Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Teleprompter / Text script scrollable -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-slate-900 text-emerald-400 rounded-[24px] p-6 shadow-inner border border-slate-800 relative text-center">
+                        <div class="absolute top-2 right-4 bg-emerald-500/10 text-emerald-400 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider border border-emerald-500/20">Teleprompter Teks</div>
+                        <h4 class="text-xs text-slate-400 font-bold mb-3 uppercase tracking-wider border-b border-slate-800 pb-1">Naskah Siaranmu:</h4>
+                        <!-- Scrolling Teleprompter Box -->
+                        <div id="teleprompterText" class="text-sm sm:text-base font-semibold text-white leading-relaxed h-44 overflow-y-auto pr-2 text-center space-y-2">
+                            <!-- Injected Script -->
+                        </div>
+                    </div>
+
+                    <!-- SOUNDBOARD INTERAKTIF UNTUK ANAK SD -->
+                    <div class="bg-white border border-slate-200 rounded-[24px] p-4 space-y-2.5 text-center">
+                        <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-face-laugh-beam text-sm text-indigo-500"></i> Papan Tombol Efek Suara Siaran (Soundboard)
+                        </h5>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button onclick="triggerSoundboardSfx('applause')" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[14px] text-[10px] font-bold text-slate-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                👏 Tepuk Tangan
+                            </button>
+                            <button onclick="triggerSoundboardSfx('fanfare_horn')" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[14px] text-[10px] font-bold text-slate-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                🎺 Trompet Hore
+                            </button>
+                            <button onclick="triggerSoundboardSfx('bell')" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[14px] text-[10px] font-bold text-slate-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                🔔 Bel Sekolah
+                            </button>
+                            <button id="bgmBtn" onclick="toggleBackgroundBeat()" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[14px] text-[10px] font-bold text-slate-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                🥁 Gendang Latar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Visualizer & Controls -->
+                <div class="bg-white/60 rounded-[28px] border border-slate-200 p-5 flex flex-col justify-between items-center text-center space-y-4 min-h-[300px]">
+                    <div class="space-y-1 w-full">
+                        <h5 class="font-bold text-xs text-slate-400 uppercase tracking-widest">Pratinjau Studio</h5>
+                        <!-- Avatar Container with interactive real-time lip sync -->
+                        <div id="studioAvatarDisplay" class="w-28 h-28 mx-auto bg-white rounded-full border border-slate-200 overflow-hidden shadow-inner flex items-center justify-center relative">
+                            <!-- Loaded SVG Character dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Recording action buttons -->
+                    <div class="space-y-3 w-full">
+                        <!-- Recording Timer -->
+                        <div class="text-xl font-bold text-slate-800 tracking-wide" id="recordTimer">00:00</div>
+                        
+                        <div class="flex justify-center gap-2">
+                            <!-- Record Trigger -->
+                            <button onclick="startVoiceRecording()" id="recStartBtn" class="flex-grow py-3.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-[16px] text-xs tracking-wide transition-all flex items-center justify-center gap-1.5 shadow-md">
+                                <i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Mulai Rekam
+                            </button>
+                            <!-- Stop Trigger -->
+                            <button onclick="stopVoiceRecording()" id="recStopBtn" class="py-3.5 px-5 bg-slate-200 text-slate-400 font-bold rounded-[16px] text-xs cursor-not-allowed transition-all" disabled>
+                                <i class="fa-solid fa-square"></i> Selesai
+                            </button>
+                        </div>
+                        
+                        <!-- Fallback / Test button if mic permission denied -->
+                        <button onclick="simulateAudioPlayback()" id="simulationBtn" class="w-full py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-[12px] text-[10px] transition-all border border-indigo-150 flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Pake Mikrofon Simulasi ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                <button onclick="goBackTo(2)" class="text-xs font-bold text-slate-400 hover:text-slate-600"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali</button>
+                <button onclick="goToBroadcastStage()" id="nextToBroadcastBtn" class="bg-slate-200 text-slate-400 font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-not-allowed transition-all shadow-sm" disabled>
+                    Putar Hasil Siaran! <i class="fa-solid fa-tv ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STAGE 4: BROADCAST / ANIMATED LIP-SYNC ==================== -->
+        <section id="stage-broadcast" class="w-full max-w-4xl glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 space-y-6 hidden animate-fadeIn text-center">
+            <div class="space-y-1">
+                <p class="text-[9px] text-indigo-500 font-bold uppercase tracking-widest">LIVE BROADCAST PLAYBACK</p>
+                <h3 class="title-font text-xl sm:text-2xl text-slate-900 font-bold">Televisi Berita Kebaikan Nusantara</h3>
+                <p class="text-xs text-slate-400 font-semibold">Tonton dan dengarkan siaran beritamu! Mulut avatarmu akan bergerak mengikuti suara aslimu!</p>
+            </div>
+
+            <!-- Broadcast Screen Frame - Apple Display Style -->
+            <div id="tvOuterFrame" class="max-w-2xl mx-auto bg-slate-950 rounded-[28px] p-4 border-[6px] border-slate-800 shadow-2xl text-white space-y-4 relative overflow-hidden transition-all duration-300">
+                <div class="absolute top-4 left-6 flex items-center gap-2 z-10">
+                    <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
+                    <span class="text-[9px] font-bold uppercase tracking-widest text-white/80" id="tvChannelName">NUSANTARA TV . LIVE</span>
+                </div>
+                <!-- Top Right Location -->
+                <div class="absolute top-4 right-6 bg-slate-900/80 backdrop-blur-sm border border-slate-800 text-[8px] font-bold px-3 py-1 rounded-full z-10 text-emerald-400" id="tvLocBadge">
+                    STUDIO UTAMA
+                </div>
+
+                <!-- Floating Sticker Container overlay on top of TV -->
+                <div id="floatingStickersArea" class="absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
+
+                <!-- Main TV Area -->
+                <div id="tvMainScreen" class="bg-gradient-to-b from-slate-900 to-slate-950 rounded-[22px] py-10 flex flex-col items-center justify-center relative min-h-[250px] transition-all duration-300">
+                    <!-- Live Dynamic Volume-Driven Lip-Sync SVG Avatar goes here -->
+                    <div id="tvAvatarContainer" class="w-36 h-36 bg-white/5 rounded-full border border-slate-800 overflow-hidden flex items-center justify-center p-2 shadow-inner mx-auto">
+                        <!-- Loaded character dynamically -->
+                    </div>
+                    
+                    <!-- Dynamic Lower Third Overlay / Running Text News Card -->
+                    <div class="absolute bottom-4 left-4 right-4 bg-slate-950/90 border border-slate-800 rounded-[16px] p-3 flex gap-3 items-center shadow-lg justify-center">
+                        <div class="bg-red-600 text-white font-bold text-[8px] px-2 py-1 rounded-md uppercase tracking-wider flex-shrink-0 animate-pulse">BREAKING</div>
+                        <div class="text-center flex-grow overflow-hidden">
+                            <h5 class="text-xs font-bold text-indigo-400 truncate animate-pulse" id="tvNewsHeading">"Pancasila Cilik Beraksi..."</h5>
+                            <p class="text-[9px] text-slate-400 font-medium truncate" id="tvRunningText">Presenter Siti mengabarkan kebaikan toleransi...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TV Interactive Panel: Filters & Sticker Pop-ups -->
+            <div class="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 bg-white border border-slate-200 rounded-[24px] p-5 text-center">
+                <!-- TV Screen Filters Selector -->
+                <div class="space-y-2 text-center">
+                    <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider"><i class="fa-solid fa-palette text-indigo-500"></i> Pilih Filter Efek TV:</h5>
+                    <div class="grid grid-cols-3 gap-1.5 justify-center">
+                        <button onclick="applyTvFilter('normal')" class="py-2 bg-slate-50 hover:bg-slate-100 rounded-[10px] text-[9px] font-bold border border-slate-200 text-slate-700">Normal</button>
+                        <button onclick="applyTvFilter('dirgahayu')" class="py-2 bg-red-50 hover:bg-red-100 rounded-[10px] text-[9px] font-bold border border-red-200 text-red-800">Dirgahayu 🇮🇩</button>
+                        <button onclick="applyTvFilter('neon')" class="py-2 bg-emerald-50 hover:bg-emerald-100 rounded-[10px] text-[9px] font-bold border border-emerald-200 text-emerald-800">Neon 🌟</button>
+                    </div>
+                </div>
+
+                <!-- Live Sticker Pop Launcher -->
+                <div class="space-y-2 text-center">
+                    <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider"><i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Kirim Stiker Apresiasi:</h5>
+                    <div class="grid grid-cols-3 gap-1.5 justify-center">
+                        <button onclick="launchStkerOnTv('⭐')" class="py-2 bg-amber-50 hover:bg-amber-100 rounded-[10px] text-xs font-bold border border-amber-200 text-amber-900">⭐ Bintang</button>
+                        <button onclick="launchStkerOnTv('👍')" class="py-2 bg-blue-50 hover:bg-blue-100 rounded-[10px] text-xs font-bold border border-blue-200 text-blue-900">👍 Hebat</button>
+                        <button onclick="launchStkerOnTv('❤️')" class="py-2 bg-rose-50 hover:bg-rose-100 rounded-[10px] text-xs font-bold border border-rose-200 text-rose-900">❤️ Cinta</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls & Audio Playback -->
+            <div class="max-w-md mx-auto text-center space-y-4">
+                <div class="flex justify-center gap-3">
+                    <button onclick="playBroadcastAudio()" class="py-3 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-[14px] text-xs tracking-wide transition-all flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-play"></i> Putar Siaran
+                    </button>
+                    <button onclick="stopBroadcastAudio()" class="py-3 px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-[14px] text-xs tracking-wide transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-stop"></i> Berhentikan
+                    </button>
+                </div>
+                
+                <p class="text-[10px] text-slate-400 font-bold uppercase"><i class="fa-solid fa-volume-high"></i> Suara kamu diputar dari audio rekaman langsung</p>
+            </div>
+
+            <!-- Navigation Actions -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                <button onclick="goBackTo(3)" class="text-xs font-bold text-slate-400 hover:text-slate-600"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Studio</button>
+                <button onclick="goToCertificateStage()" class="bg-slate-900 hover:bg-black text-white font-bold text-xs px-6 py-3.5 rounded-[16px] transition-all shadow-md">
+                    Ambil Sertifikat Presenter! <i class="fa-solid fa-award ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== STAGE 5: THE CERTIFICATE ROOM ==================== -->
+        <section id="stage-certificate" class="w-full max-w-4xl glass-card rounded-[32px] shadow-2xl p-6 sm:p-8 space-y-6 hidden animate-fadeIn text-center">
+            <div class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-100 pb-4 gap-4">
+                <div class="flex items-center gap-2 justify-center">
+                    <span class="w-9 h-9 bg-indigo-50 text-indigo-600 rounded-[12px] flex items-center justify-center text-xl shadow-sm"><i class="fa-solid fa-award animate-bounce"></i></span>
+                    <h2 class="title-font text-base text-slate-800 font-bold">Kamar Piagam Kelulusan Presenter</h2>
+                </div>
+                <button onclick="resetApp()" class="bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2 rounded-[12px] border border-slate-200 flex items-center justify-center gap-1 transition-all mx-auto sm:mx-0">
+                    <i class="fa-solid fa-house"></i> Halaman Depan
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-center">
+                <!-- Certificate Preview Container designed elegantly for PDF printing -->
+                <div class="border border-slate-200 rounded-[28px] p-2 bg-white shadow-md">
+                    <div id="printableCertificate" class="bg-white border-4 border-slate-900 rounded-[20px] p-6 text-center space-y-4 shadow-sm relative overflow-hidden" style="aspect-ratio: 1.414;">
+                        <!-- Decors -->
+                        <div class="absolute -top-16 -right-16 w-32 h-32 bg-slate-100 rounded-full opacity-30"></div>
+                        <div class="absolute -bottom-16 -left-16 w-32 h-32 bg-slate-100 rounded-full opacity-30"></div>
+
+                        <!-- Header -->
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <div class="text-left">
+                                <h4 class="text-[7px] font-bold uppercase text-slate-500 tracking-wider">PIAGAM PENGHARGAAN PRESENTER HEBAT</h4>
+                                <h1 class="title-font text-xs text-slate-900 leading-none font-bold">PRESENTATION SKILLS CERTIFICATE</h1>
+                                <p class="text-[6px] text-indigo-600 font-bold uppercase mt-0.5">Sinergi Pembelajaran Karakter Pancasila SD</p>
+                            </div>
+                            <div class="w-8 h-8 text-indigo-600"><i class="fa-solid fa-microphone-lines text-xl"></i></div>
+                        </div>
+
+                        <!-- Body Declarations -->
+                        <div class="space-y-2 py-1 flex flex-col items-center">
+                            <!-- Custom Chosen Avatar & Uploaded Student Photo side-by-side -->
+                            <div class="flex items-center gap-3 mb-1">
+                                <div id="certAvatarBadge" class="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full overflow-hidden flex items-center justify-center p-0.5 shadow-sm">
+                                    <!-- Loaded selected Avatar SVG dynamically -->
+                                </div>
+                                <div class="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full overflow-hidden flex items-center justify-center p-0.5 shadow-sm">
+                                    <img id="certStudentPhoto" src="" class="w-full h-full object-cover rounded-full">
+                                </div>
+                            </div>
+                            
+                            <p class="text-[7px] text-slate-400 font-bold uppercase tracking-widest leading-none">Diberikan Kepada Siswa Berbakat:</p>
+                            <h2 id="certNameText" class="title-font text-sm text-slate-900 border-b-2 border-dotted border-slate-300 max-w-xs mx-auto py-0.5 leading-tight text-center font-bold">Siti Aminah</h2>
+                            <p id="certSchoolText" class="text-[7px] text-slate-500 font-bold leading-none">SD NEGERI 3 CIBIRU • Kelas 5</p>
+                            
+                            <p class="text-[6px] text-slate-500 leading-normal max-w-sm mx-auto pt-1 text-center">
+                                Atas prestasinya sebagai <strong>Penyiar Berita Cilik Nusantara</strong> yang handal, berani mengemukakan pendapat secara santun, dan menyebarkan nilai moral dasar Pancasila topik:
+                            </p>
+                            <span id="certTopicBadge" class="bg-indigo-50 border border-indigo-100 text-indigo-900 text-[8px] font-bold px-3 py-1 rounded-full uppercase">"BERTEMAN RUKUN BEDA AGAMA"</span>
+                        </div>
+
+                        <!-- Footer Signatures and Stamp -->
+                        <div class="grid grid-cols-3 items-center gap-1 text-[6px] text-slate-500 font-bold pt-2 border-t border-slate-200">
+                            <div class="text-left">
+                                <p>Kompetensi:</p>
+                                <p class="font-bold text-indigo-600 text-[6px] uppercase">Public Speaking Cerdas</p>
+                            </div>
+                            <div class="flex justify-center">
+                                <div class="w-10 h-10 rounded-full border-2 border-slate-900 flex items-center justify-center text-slate-900 transform -rotate-12 bg-white font-bold text-[5px]">
+                                    LULUS SIARAN
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p>Karakter Unggul:</p>
+                                <p class="font-bold text-slate-900">Pancasila</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Action Commands -->
+                <div class="space-y-4">
+                    <div class="bg-indigo-50/50 border border-indigo-100 rounded-[24px] p-5 space-y-3 text-center">
+                        <h4 class="font-bold text-indigo-950 text-sm"><i class="fa-solid fa-face-smile text-indigo-500"></i> Hebat Sekali Karyamu!</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed font-semibold">
+                            Kamu telah berani menyuarakan kebaikan Pancasila! Sekarang, simpan Piagam Presenter Hebatmu agar Bapak/Ibu guru serta orang tuamu tahu prestasi muliamu hari ini!
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-3 justify-center">
+                        <button onclick="downloadCertificatePDF()" class="w-full py-3.5 bg-slate-900 hover:bg-black text-white font-bold rounded-[16px] text-xs tracking-wide shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-pdf text-sm"></i> Simpan Piagam Presenter (PDF)
+                        </button>
+                        <button onclick="resetApp()" class="w-full py-3 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-[16px] text-xs tracking-wide shadow-sm transition-all border border-slate-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> Siarkan Berita Lainnya
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER INFO -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8 shadow-inner text-center">
+        <div class="max-w-7xl mx-auto px-4 space-y-3">
+            <div class="flex flex-wrap justify-center items-center gap-2 text-[10px] sm:text-xs font-bold text-slate-500">
+                <span>Dibuat khusus untuk:</span>
+                <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200">Siswa/i Sekolah Dasar</span>
+                <span class="bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200">Profil Penguatan Pancasila</span>
+                <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">Karakter Unggul Pancasila</span>
+            </div>
+            <p class="text-[10px] text-slate-400 font-bold">
+                &copy; 2026 Media Pembelajaran Pendidikan Pancasila Siswa/i Sekolah Dasar.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT APP LOGIC ENGINE ==================== -->
+    <script>
+        // APPLICATION STATE OBJECT
+        let state = {
+            studentName: "",
+            studentClass: "",
+            studentSchool: "",
+            studentPhoto: "", // Base64 string of student photo
+            selectedAvatar: null,
+            selectedTopic: null,
+            isRecording: false,
+            audioChunks: [],
+            mediaRecorder: null,
+            audioBlob: null,
+            audioUrl: null,
+            audioContext: null,
+            audioElement: null,
+            analyserNode: null,
+            dataArray: null,
+            sourceNode: null,
+            isMute: false,
+            recTimerInterval: null,
+            recordingSeconds: 0,
+            hasSimulatedAudio: false,
+            synthesizerInterval: null,
+            bgmNode: null,
+            isBgmPlaying: false,
+            activeTvFilter: 'normal'
+        };
+
+        // Custom interactive high-resolution SVG datasets of Sunda, Jawa, Batak, Papua
+        // Included "liveMouth" ID for real-time dynamic volume-driven rendering
+        const avatars = [
+            {
+                id: "asep",
+                name: "Asep (Sunda)",
+                desc: "Berpakaian Pangsi & Ikat Bendo Sunda asli yang ramah.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                        <!-- Head & Neck -->
+                        <path d="M46 65 L54 65 L52 75 L48 75 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="50" cy="46" r="22" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Sunda Bendo / Headtie Batik -->
+                        <path d="M28 35 Q50 18 72 35 L70 42 Q50 30 30 42 Z" fill="#78350f" stroke="#1e293b" stroke-width="2"/>
+                        <polygon points="50,22 45,30 55,30" fill="#f59e0b" stroke="#ca8a04" stroke-width="1"/>
+                        <!-- Ears -->
+                        <circle cx="28" cy="46" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="72" cy="46" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Eyes -->
+                        <circle cx="43" cy="43" r="3" fill="#1e293b"/>
+                        <circle cx="57" cy="43" r="3" fill="#1e293b"/>
+                        <!-- Cute blush -->
+                        <ellipse cx="38" cy="48" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <ellipse cx="62" cy="48" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <!-- Eyebrows -->
+                        <path d="M39 38 Q43 36 47 39" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M53 39 Q57 36 61 38" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+                        <!-- Sunda Shirt (Baju Kampret hitam) -->
+                        <path d="M30 75 Q50 68 70 75 L75 96 L25 96 Z" fill="#1e293b" stroke="#000000" stroke-width="2"/>
+                        <line x1="50" y1="72" x2="50" y2="96" stroke="#ffffff" stroke-width="1.5"/>
+                        <circle cx="50" cy="80" r="1.5" fill="#ffffff"/>
+                        <circle cx="50" cy="88" r="1.5" fill="#ffffff"/>
+                        <!-- Dynamic Mouth -->
+                        <ellipse id="asep-mouth" cx="50" cy="53" rx="5" ry="2" fill="#991b1b" stroke="#1e293b" stroke-width="1.5"/>
+                    </svg>`
+            },
+            {
+                id: "roro",
+                name: "Roro (Jawa)",
+                desc: "Memakai Kebaya & konde rambut Jawa yang anggun beradab.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                        <!-- Konde Back -->
+                        <ellipse cx="50" cy="22" rx="12" ry="10" fill="#111827" stroke="#000000" stroke-width="1.5"/>
+                        <!-- Hairpins/Melati -->
+                        <circle cx="44" cy="18" r="2.5" fill="#e2e8f0"/>
+                        <circle cx="50" cy="15" r="2.5" fill="#e2e8f0"/>
+                        <circle cx="56" cy="18" r="2.5" fill="#e2e8f0"/>
+                        <!-- Face -->
+                        <path d="M46 65 L54 65 L52 75 L48 75 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="50" cy="46" r="22" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Front Hair -->
+                        <path d="M28 40 C34 30 45 30 50 33 C55 30 66 30 72 40 C72 24 28 24 28 40 Z" fill="#111827" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Ears -->
+                        <circle cx="28" cy="48" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="72" cy="48" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Earrings -->
+                        <circle cx="28" cy="52" r="2" fill="#eab308"/>
+                        <circle cx="72" cy="52" r="2" fill="#eab308"/>
+                        <!-- Eyes -->
+                        <circle cx="43" cy="44" r="3" fill="#1e293b"/>
+                        <circle cx="57" cy="44" r="3" fill="#1e293b"/>
+                        <!-- Eyes blush -->
+                        <ellipse cx="38" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <ellipse cx="62" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <!-- Kebaya -->
+                        <path d="M30 75 Q50 68 70 75 L75 96 L25 96 Z" fill="#be185d" stroke="#1e293b" stroke-width="2"/>
+                        <polygon points="50,70 44,96 56,96" fill="#f59e0b" stroke="#ca8a04" stroke-width="1"/>
+                        <!-- Dynamic Mouth -->
+                        <ellipse id="roro-mouth" cx="50" cy="54" rx="5" ry="2" fill="#991b1b" stroke="#1e293b" stroke-width="1.5"/>
+                    </svg>`
+            },
+            {
+                id: "butet",
+                name: "Butet (Batak)",
+                desc: "Menggunakan selempang kain tenun Ulos Batak yang tangguh.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                        <!-- Head & Neck -->
+                        <path d="M46 65 L54 65 L52 75 L48 75 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="50" cy="46" r="22" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Batak Headband (Sortali) -->
+                        <rect x="27" y="32" width="46" height="7" rx="1.5" fill="#b91c1c" stroke="#1e293b" stroke-width="1.5"/>
+                        <rect x="33" y="34" width="34" height="3" fill="#eab308"/>
+                        <!-- Hair Batak style -->
+                        <path d="M28 42 C28 25 72 25 72 42 Z" fill="#111827" stroke="#1e293b" stroke-width="1.5"/>
+                        <rect x="27" y="32" width="46" height="7" rx="1.5" fill="#b91c1c" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Ears -->
+                        <circle cx="28" cy="47" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="72" cy="47" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Eyes -->
+                        <circle cx="43" cy="44" r="3" fill="#1e293b"/>
+                        <circle cx="57" cy="44" r="3" fill="#1e293b"/>
+                        <!-- Blush -->
+                        <ellipse cx="38" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <ellipse cx="62" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <!-- Batak Outfit with Ulos draped -->
+                        <path d="M30 75 Q50 68 70 75 L75 96 L25 96 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Red/Yellow Ulos belt draped diagonal -->
+                        <path d="M30 75 L60 96 L70 96 L35 75 Z" fill="#b91c1c" stroke="#000000" stroke-width="1.5"/>
+                        <path d="M32 75 L56 96 L60 96 L34 75 Z" fill="#eab308"/>
+                        <!-- Dynamic Mouth -->
+                        <ellipse id="butet-mouth" cx="50" cy="54" rx="5" ry="2" fill="#991b1b" stroke="#1e293b" stroke-width="1.5"/>
+                    </svg>`
+            },
+            {
+                id: "domi",
+                name: "Domi (Papua)",
+                desc: "Memakai rumbai mahkota bulu burung khas Papua yang ramah.",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                        <circle cx="50" cy="50" r="48" fill="#f8fafc"/>
+                        <!-- Head & Neck -->
+                        <path d="M46 65 L54 65 L52 75 L48 75 Z" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="50" cy="46" r="22" fill="#fbcfe8" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Papua Crown Feathers -->
+                        <path d="M32 30 L30 14 L36 28 Z" fill="#f59e0b" stroke="#ca8a04"/>
+                        <path d="M41 28 L40 10 L45 26 Z" fill="#ef4444" stroke="#b91c1c"/>
+                        <path d="M50 26 L50 8 L54 26 Z" fill="#fbbf24" stroke="#d97706"/>
+                        <path d="M59 28 L60 10 L63 26 Z" fill="#ef4444" stroke="#b91c1c"/>
+                        <path d="M68 30 L70 14 L64 28 Z" fill="#f59e0b" stroke="#ca8a04"/>
+                        <!-- Crown Base -->
+                        <rect x="29" y="27" width="42" height="7" rx="1.5" fill="#78350f" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="35" cy="30" r="1.5" fill="#ffffff"/>
+                        <circle cx="50" cy="30" r="1.5" fill="#ffffff"/>
+                        <circle cx="65" cy="30" r="1.5" fill="#ffffff"/>
+                        <!-- Ears -->
+                        <circle cx="28" cy="47" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <circle cx="72" cy="47" r="4" fill="#fbcfe8" stroke="#1e293b" stroke-width="1.5"/>
+                        <!-- Eyes -->
+                        <circle cx="43" cy="44" r="3" fill="#1e293b"/>
+                        <circle cx="57" cy="44" r="3" fill="#1e293b"/>
+                        <!-- Blush -->
+                        <ellipse cx="38" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <ellipse cx="62" cy="49" rx="2.5" ry="1.5" fill="#f472b6" opacity="0.6"/>
+                        <!-- Traditional Papua Shirt & Beads -->
+                        <path d="M30 75 Q50 68 70 75 L75 96 L25 96 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+                        <!-- Beaded neck ring -->
+                        <circle cx="50" cy="69" r="7" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="2,2"/>
+                        <!-- Dynamic Mouth -->
+                        <ellipse id="domi-mouth" cx="50" cy="54" rx="5" ry="2" fill="#991b1b" stroke="#1e293b" stroke-width="1.5"/>
+                    </svg>`
+            }
+        ];
+
+        // SCRIPT COMPOSITIONS WITH VALUE PKN
+        const topics = [
+            {
+                id: "antre",
+                title: "Budaya Mengantre Tertib",
+                sila: "Sila Ke-5 Pancasila",
+                icon: "fa-solid fa-people-arrows",
+                summary: "Melatih keadilan sosial, disiplin, dan menghormati hak sesama sejak dini di sekolah.",
+                script: "Halo sahabat cilik di seluruh penjuru tanah air! Saya [Nama] melaporkan langsung dari SD [Sekolah]. Hari ini saya membawakan topik krusial mengenai esensi ketertiban sosial, yaitu budaya mengantre di lingkungan kantin.\n\nMengantre bukan sekadar persoalan menunggu giliran, melainkan pengamalan langsung dari Sila Kelima Pancasila yang menjunjung tinggi keadilan sosial. Ketika kita mengantre dengan sabar, kita sedang menghormati hak asasi orang lain yang datang terlebih dahulu secara setara tanpa membeda-bedakan kelas maupun jabatan.\n\nSebaliknya, menyerobot antrean adalah cerminan dari tindakan egois yang mencederai keadilan bersama. Mari kita biasakan mengantre demi mewujudkan Indonesia yang tertib, harmonis, dan adil. Sekian laporan saya, saya kembalikan ke studio!"
+            },
+            {
+                id: "toleransi",
+                title: "Berteman Rukun Beda Agama",
+                sila: "Sila Ke-3 Pancasila",
+                icon: "fa-solid fa-handshake-angle",
+                summary: "Menghormati perbedaan keyakinan, toleransi, dan menjaga persatuan bangsa Indonesia.",
+                script: "Selamat pagi rekan-rekan berkarakter unggul! Saya [Nama] dari [Sekolah] mengabarkan pentingnya penerapan nilai toleransi di tengah keanekaragaman bangsa.\n\nDi sekolah kami, semangat persatuan sangat terasa ketika siswa-siswi dari latar belakang agama yang berbeda dapat belajar dan bermain bersama dengan rukun. Perbedaan keyakinan bukanlah penghalang, melainkan kekayaan rohani yang melengkapi identitas nasional kita.\n\nSikap saling menghormati tata cara beribadah masing-masing adalah perwujudan luhur dari Sila Ketiga, Persatuan Indonesia, serta bingkai Bhinneka Tunggal Ika. Dengan berteman rukun tanpa prasangka, kita turut menjaga keutuhan Negara Kesatuan Republik Indonesia dari perpecahan. Terima kasih dan salam damai!"
+            },
+            {
+                id: "gotongroyong",
+                title: "Hebatnya Gotong Royong",
+                sila: "Sila Ke-3 & Ke-5",
+                icon: "fa-solid fa-broom",
+                summary: "Kerja sama, persatuan, dan bahu-bahu menyelesaikan tantangan kebersihan kelas.",
+                script: "Semangat kebangsaan untuk seluruh generasi muda nusantara! Saya [Nama] dari SD [Sekolah] melaporkan aksi nyata gotong royong hari ini.\n\nSiswa-siswi di kelas kami sedang melaksanakan piket kelas bersama. Kerja sama ini merupakan bentuk nyata kolaborasi sosial, di mana setiap individu menyumbangkan tenaga untuk kepentingan umum.\n\nGotong royong adalah warisan luhur bangsa Indonesia yang selaras dengan Sila Ketiga dan Sila Kelima Pancasila. Melalui aktivitas ini, beban pekerjaan yang berat terasa jauh lebih ringan dan cepat selesai, sekaligus memupuk rasa persaudaraan yang erat di antara kita.\n\nMari kita lestarikan budaya gotong royong ini dalam kehidupan sehari-hari. Sampai jumpa pada siaran berikutnya!"
+            }
+        ];
+
+        // Handle local photo upload
+        function handlePhotoUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.studentPhoto = e.target.result;
+                    const preview = document.getElementById('profilePhotoPreview');
+                    const placeholder = document.getElementById('photoPlaceholder');
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    placeholder.classList.add('hidden');
+                    showToast("Foto profil penyiar berhasil dimuat! 📸", "success");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Retro sound generator (Web Audio API)
+        function playSfx(type) {
+            if (state.isMute) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    const now = audioCtx.currentTime;
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start();
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'fanfare') {
+                    osc.type = 'sine';
+                    const now = audioCtx.currentTime;
+                    osc.frequency.setValueAtTime(392.00, now); // G4
+                    osc.frequency.setValueAtTime(523.25, now + 0.15); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.3); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.45); // G5
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+                    osc.start();
+                    osc.stop(now + 0.75);
+                }
+            } catch (e) {
+                console.log("AudioContext blocked or unsupported.");
+            }
+        }
+
+        // New Interactive Soundboard Synthesis functions
+        function triggerSoundboardSfx(soundName) {
+            if (state.isMute) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                if (soundName === 'applause') {
+                    const bufferSize = audioCtx.sampleRate * 1.5; 
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noiseNode = audioCtx.createBufferSource();
+                    noiseNode.buffer = buffer;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1000;
+
+                    const gain = audioCtx.createGain();
+                    gain.gain.setValueAtTime(0.0, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.4);
+
+                    noiseNode.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    noiseNode.start();
+                    noiseNode.stop(audioCtx.currentTime + 1.5);
+
+                } else if (soundName === 'fanfare_horn') {
+                    const chord = [329.63, 392.00, 523.25, 659.25]; // E4, G4, C5, E5
+                    chord.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        
+                        gain.gain.setValueAtTime(0.0, audioCtx.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.0 + (idx * 0.1));
+                        
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 1.2);
+                    });
+
+                } else if (soundName === 'bell') {
+                    const frequencies = [880, 1200];
+                    frequencies.forEach(freq => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        
+                        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+                        
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 1.3);
+                    });
+                }
+            } catch (err) {
+                console.log("Interactive soundboard blocked.");
+            }
+        }
+
+        // Toggle the looping Traditional Backing Drum beat using periodic oscillators
+        function toggleBackgroundBeat() {
+            const btn = document.getElementById('bgmBtn');
+            if (state.isBgmPlaying) {
+                if (state.bgmInterval) {
+                    clearInterval(state.bgmInterval);
+                }
+                state.isBgmPlaying = false;
+                btn.className = "py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-[14px] text-[10px] font-bold text-slate-700 shadow-sm transition-all flex items-center justify-center gap-1.5";
+                btn.innerHTML = "🥁 Gendang Latar";
+                showToast("Musik latar dimatikan 🔇", "info");
+            } else {
+                state.isBgmPlaying = true;
+                btn.className = "py-2.5 px-3 bg-slate-900 text-white border border-slate-900 rounded-[14px] text-[10px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 animate-pulse";
+                btn.innerHTML = "⏹️ Hentikan Gendang";
+                showToast("Musik latar tradisional dimulai! 🥁🎶", "success");
+
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    let step = 0;
+                    state.bgmInterval = setInterval(() => {
+                        if (state.isMute) return;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        if (step % 4 === 0) {
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(90, audioCtx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.2);
+                            gain.gain.setValueAtTime(0.20, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                        } else {
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                            gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                        }
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.3);
+                        step++;
+                    }, 400); 
+                } catch (e) {
+                    console.log("BGM synthesis error");
+                }
+            }
+        }
+
+        // Real-time Visual TV Filters Applicator
+        function applyTvFilter(filterName) {
+            playSfx('click');
+            const frame = document.getElementById('tvOuterFrame');
+            const screen = document.getElementById('tvMainScreen');
+            
+            frame.classList.remove('frame-merah-putih', 'frame-neon');
+            screen.style.filter = "none";
+            
+            state.activeTvFilter = filterName;
+
+            if (filterName === 'dirgahayu') {
+                frame.classList.add('frame-merah-putih');
+                screen.style.filter = "contrast(1.05) saturate(1.1)";
+                showToast("Filter Dirgahayu Merah Putih diaktifkan! 🇮🇩", "success");
+            } else if (filterName === 'neon') {
+                frame.classList.add('frame-neon');
+                screen.style.filter = "hue-rotate(45deg) saturate(1.2)";
+                showToast("Filter Glow Neon diaktifkan! 🌟", "success");
+            } else {
+                showToast("Filter TV dikembalikan ke Normal", "info");
+            }
+        }
+
+        // Real-time Spawning of Flying Screen Stickers on top of TV Playback
+        function launchStkerOnTv(emoji) {
+            playSfx('click');
+            const container = document.getElementById('floatingStickersArea');
+            if (!container) return;
+
+            const sticker = document.createElement('div');
+            sticker.className = "absolute text-4xl sticker-fly pointer-events-none select-none z-30";
+            sticker.textContent = emoji;
+
+            const randomX = Math.floor(Math.random() * 80) + 10;
+            sticker.style.left = `${randomX}%`;
+            sticker.style.bottom = `20px`;
+
+            container.appendChild(sticker);
+
+            setTimeout(() => {
+                sticker.remove();
+            }, 2000);
+        }
+
+        function toggleAudio() {
+            state.isMute = !state.isMute;
+            const btn = document.getElementById('soundBtn');
+            if (state.isMute) {
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
+                btn.className = "bg-rose-50 hover:bg-rose-100 text-rose-800 w-9 h-9 rounded-[12px] flex items-center justify-center transition-all border border-rose-200";
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+                btn.className = "bg-white hover:bg-slate-50 text-slate-700 w-9 h-9 rounded-[12px] flex items-center justify-center transition-all border border-slate-200";
+                playSfx('click');
+            }
+        }
+
+        // System Toasts UI
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toastNotification');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+            
+            if (type === 'success') {
+                toast.className = "fixed top-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-0 opacity-100 transition-all duration-500 max-w-sm w-[90%] bg-white/95 border border-emerald-400 rounded-[22px] p-4 shadow-2xl flex items-center justify-center gap-3 text-center";
+                playSfx('success');
+            } else if (type === 'error') {
+                toast.className = "fixed top-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-0 opacity-100 transition-all duration-500 max-w-sm w-[90%] bg-white/95 border border-rose-400 rounded-[22px] p-4 shadow-2xl flex items-center justify-center gap-3 text-center";
+                playSfx('error');
+            } else {
+                toast.className = "fixed top-5 left-1/2 -translate-x-1/2 z-50 transform translate-y-0 opacity-100 transition-all duration-500 max-w-sm w-[90%] bg-white/95 border border-slate-200 rounded-[22px] p-4 shadow-2xl flex items-center justify-center gap-3 text-center";
+                playSfx('click');
+            }
+
+            setTimeout(() => {
+                toast.classList.add('-translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // STAGE 0 -> STAGE 1
+        function startOnboarding() {
+            const name = document.getElementById('studentName').value.trim();
+            const sClass = document.getElementById('studentClass').value;
+            const school = document.getElementById('studentSchool').value.trim();
+
+            if (!name || !sClass || !school) {
+                showToast("Lengkapi biodata dan unggah foto profil kerenmu dulu ya sayang! 📸📝", "error");
+                return;
+            }
+
+            state.studentName = name;
+            state.studentClass = sClass;
+            state.studentSchool = school;
+
+            document.getElementById('stage-welcome').classList.add('hidden');
+            document.getElementById('stage-avatar').classList.remove('hidden');
+            
+            showToast(`Selamat datang ${name}! Pilih adat avatarmu yuk! 🗺️`, "success");
+            buildAvatarChoices();
+        }
+
+        // Back to Stages
+        function goBackTo(stageIndex) {
+            playSfx('click');
+            const stages = ['stage-welcome', 'stage-avatar', 'stage-topic', 'stage-studio', 'stage-broadcast'];
+            
+            stages.forEach(st => document.getElementById(st).classList.add('hidden'));
+            document.getElementById(stages[stageIndex]).classList.remove('hidden');
+        }
+
+        function buildAvatarChoices() {
+            const container = document.getElementById('avatarCardsContainer');
+            container.innerHTML = "";
+
+            avatars.forEach(av => {
+                const card = document.createElement('div');
+                card.className = "cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 rounded-[24px] p-4 text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-sm";
+                card.onclick = () => selectAvatar(av, card);
+                card.innerHTML = `
+                    <div class="w-20 h-20 mx-auto bg-white rounded-full border border-slate-200 overflow-hidden shadow-inner flex items-center justify-center">
+                        ${av.svg}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-xs text-slate-800">${av.name}</h4>
+                        <p class="text-[9px] text-slate-400 font-semibold leading-normal mt-1">${av.desc}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectAvatar(avatar, cardElement) {
+            playSfx('click');
+            state.selectedAvatar = avatar;
+
+            const cards = document.getElementById('avatarCardsContainer').querySelectorAll('div.border');
+            cards.forEach(c => {
+                c.className = "cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 rounded-[24px] p-4 text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-sm";
+            });
+
+            cardElement.className = "cursor-pointer bg-white border border-indigo-400 rounded-[24px] p-4 text-center space-y-3 transition-all transform -translate-y-1 shadow-md ring-2 ring-indigo-100";
+
+            const nextBtn = document.getElementById('nextToTopicBtn');
+            nextBtn.disabled = false;
+            nextBtn.className = "bg-slate-900 hover:bg-black text-white font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-pointer transition-all shadow-md mx-auto";
+        }
+
+        function confirmAvatarSelection() {
+            document.getElementById('stage-avatar').classList.add('hidden');
+            document.getElementById('stage-topic').classList.remove('hidden');
+            showToast("Bagus! Sekarang pilih topik berita yang ingin kamu siarkan! 📻", "success");
+            buildTopicChoices();
+        }
+
+        function buildTopicChoices() {
+            const container = document.getElementById('topicCardsContainer');
+            container.innerHTML = "";
+
+            topics.forEach(tp => {
+                const card = document.createElement('div');
+                card.className = "cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-sm flex flex-col justify-between h-56 items-center";
+                card.onclick = () => selectTopic(tp, card);
+                card.innerHTML = `
+                    <div class="space-y-2 flex flex-col items-center">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-[10px] flex items-center justify-center text-xs"><i class="${tp.icon}"></i></span>
+                            <span class="bg-indigo-50 text-indigo-800 text-[8px] font-bold px-2 py-0.5 rounded-md uppercase border border-indigo-100">${tp.sila}</span>
+                        </div>
+                        <h4 class="title-font text-xs text-slate-800 font-bold">${tp.title}</h4>
+                        <p class="text-[9px] text-slate-400 font-semibold leading-normal">${tp.summary}</p>
+                    </div>
+                    <span class="text-[9px] font-bold text-indigo-500 uppercase tracking-wider block border-t border-slate-100 pt-2 w-full"><i class="fa-solid fa-file-invoice mr-1"></i> Lihat Naskah</span>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectTopic(topic, cardElement) {
+            playSfx('click');
+            state.selectedTopic = topic;
+
+            const cards = document.getElementById('topicCardsContainer').querySelectorAll('div.border');
+            cards.forEach(c => {
+                c.className = "cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 rounded-[24px] p-5 text-center space-y-3 transition-all transform hover:-translate-y-1 shadow-sm flex flex-col justify-between h-56 items-center";
+            });
+
+            cardElement.className = "cursor-pointer bg-white border border-indigo-400 rounded-[24px] p-5 text-center space-y-3 transition-all transform -translate-y-1 shadow-md flex flex-col justify-between h-56 ring-2 ring-indigo-100 items-center";
+
+            const nextBtn = document.getElementById('nextToStudioBtn');
+            nextBtn.disabled = false;
+            nextBtn.className = "bg-slate-900 hover:bg-black text-white font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-pointer transition-all shadow-md mx-auto";
+        }
+
+        function confirmTopicSelection() {
+            document.getElementById('stage-topic').classList.add('hidden');
+            document.getElementById('stage-studio').classList.remove('hidden');
+            playSfx('fanfare');
+
+            document.getElementById('studioBroadcasterName').textContent = state.studentName;
+            document.getElementById('studioAvatarThumbnail').innerHTML = state.selectedAvatar.svg;
+            document.getElementById('studioAvatarDisplay').innerHTML = state.selectedAvatar.svg;
+
+            let finalScriptText = state.selectedTopic.script
+                .replace(/\[Nama\]/g, `<strong>${state.studentName}</strong>`)
+                .replace(/\[Sekolah\]/g, `<strong>${state.studentSchool}</strong>`)
+                .replace(/\[Kelas\]/g, `<strong>${state.studentClass}</strong>`);
+            
+            document.getElementById('teleprompterText').innerHTML = finalScriptText.replace(/\n/g, '<br><br>');
+
+            state.audioChunks = [];
+            state.audioBlob = null;
+            state.audioUrl = null;
+            state.hasSimulatedAudio = false;
+            
+            document.getElementById('recordTimer').textContent = "00:00";
+            document.getElementById('nextToBroadcastBtn').disabled = true;
+            document.getElementById('nextToBroadcastBtn').className = "bg-slate-200 text-slate-400 font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-not-allowed transition-all shadow-sm mx-auto";
+
+            showToast("Selamat datang di Studio Utama! Persiapkan suaramu dan klik Mulai Rekam! 🎤", "success");
+        }
+
+        async function startVoiceRecording() {
+            playSfx('click');
+            if (state.isRecording) return;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                state.mediaRecorder = new MediaRecorder(stream);
+                state.audioChunks = [];
+
+                state.mediaRecorder.ondataavailable = e => {
+                    state.audioChunks.push(e.data);
+                };
+
+                state.mediaRecorder.onstop = () => {
+                    state.audioBlob = new Blob(state.audioChunks, { type: 'audio/wav' });
+                    state.audioUrl = URL.createObjectURL(state.audioBlob);
+                    showCongratsModal();
+                };
+
+                state.mediaRecorder.start();
+                state.isRecording = true;
+                state.hasSimulatedAudio = false;
+
+                document.getElementById('recPulseLight').className = "w-2 h-2 rounded-full bg-rose-600 animate-ping";
+                document.getElementById('recStatusText').className = "text-rose-600 font-bold text-[9px]";
+                document.getElementById('recStatusText').textContent = "SEDANG MEREKAM LIVE...";
+                
+                document.getElementById('recStartBtn').disabled = true;
+                document.getElementById('recStartBtn').className = "flex-grow py-3.5 bg-slate-100 text-slate-400 font-bold rounded-[16px] text-xs cursor-not-allowed transition-all shadow-none";
+                
+                document.getElementById('recStopBtn').disabled = false;
+                document.getElementById('recStopBtn').className = "py-3.5 px-5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-[16px] text-xs cursor-pointer transition-all shadow-md";
+
+                state.recordingSeconds = 0;
+                state.recTimerInterval = setInterval(() => {
+                    state.recordingSeconds++;
+                    let mins = Math.floor(state.recordingSeconds / 60).toString().padStart(2, '0');
+                    let secs = (state.recordingSeconds % 60).toString().padStart(2, '0');
+                    document.getElementById('recordTimer').textContent = `${mins}:${secs}`;
+                }, 1000);
+
+            } catch (err) {
+                console.error("Microphone Access Denied:", err);
+                showToast("Akses mikrofon fisik dibatasi. Mengaktifkan perekam virtual otomatis! 🎙️✨", "info");
+                startVirtualRecording();
+            }
+        }
+
+        function startVirtualRecording() {
+            state.isRecording = true;
+            state.hasSimulatedAudio = true;
+            state.audioChunks = [];
+            state.audioUrl = "SIMULATED_PULSE_TRACK";
+
+            document.getElementById('recPulseLight').className = "w-2 h-2 rounded-full bg-amber-500 animate-ping";
+            document.getElementById('recStatusText').className = "text-amber-600 font-bold text-[9px]";
+            document.getElementById('recStatusText').textContent = "SEDANG REKAMAN VIRTUAL...";
+            
+            document.getElementById('recStartBtn').disabled = true;
+            document.getElementById('recStartBtn').className = "flex-grow py-3.5 bg-slate-100 text-slate-400 font-bold rounded-[16px] text-xs cursor-not-allowed transition-all shadow-none";
+            
+            document.getElementById('recStopBtn').disabled = false;
+            document.getElementById('recStopBtn').className = "py-3.5 px-5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-[16px] text-xs cursor-pointer transition-all shadow-md";
+
+            state.recordingSeconds = 0;
+            state.recTimerInterval = setInterval(() => {
+                state.recordingSeconds++;
+                let mins = Math.floor(state.recordingSeconds / 60).toString().padStart(2, '0');
+                let secs = (state.recordingSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('recordTimer').textContent = `${mins}:${secs}`;
+
+                const mouthId = `${state.selectedAvatar.id}-mouth`;
+                const mouthElement = document.getElementById(mouthId);
+                if (mouthElement) {
+                    let verticalRadius = 1.5 + (Math.abs(Math.sin(state.recordingSeconds * 2)) * 6);
+                    mouthElement.setAttribute('ry', verticalRadius);
+                }
+            }, 1000);
+        }
+
+        function stopVoiceRecording() {
+            if (!state.isRecording) return;
+            playSfx('click');
+
+            clearInterval(state.recTimerInterval);
+
+            const mouthId = `${state.selectedAvatar.id}-mouth`;
+            const mouthElement = document.getElementById(mouthId);
+            if (mouthElement) {
+                mouthElement.setAttribute('ry', 2);
+            }
+
+            if (!state.hasSimulatedAudio && state.mediaRecorder) {
+                state.mediaRecorder.stop();
+                state.mediaRecorder.stream.getTracks().forEach(track => track.stop()); 
+            } else {
+                showCongratsModal();
+            }
+
+            state.isRecording = false;
+
+            document.getElementById('recPulseLight').className = "w-2 h-2 rounded-full bg-emerald-500";
+            document.getElementById('recStatusText').className = "text-emerald-600 font-bold text-[9px]";
+            document.getElementById('recStatusText').textContent = state.hasSimulatedAudio ? "REKAMAN VIRTUAL TERSIMPAN" : "REKAMAN TERSIMPAN";
+
+            document.getElementById('recStartBtn').disabled = false;
+            document.getElementById('recStartBtn').className = "flex-grow py-3.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-[16px] text-xs tracking-wide transition-all flex items-center justify-center gap-1.5 shadow-md";
+            
+            document.getElementById('recStopBtn').disabled = true;
+            document.getElementById('recStopBtn').className = "py-3.5 px-5 bg-slate-200 text-slate-400 font-bold rounded-[16px] text-xs cursor-not-allowed transition-all shadow-sm";
+        }
+
+        function showCongratsModal() {
+            playSfx('success');
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+            document.getElementById('congratsModal').classList.remove('hidden');
+        }
+
+        function closeCongratsModal() {
+            document.getElementById('congratsModal').classList.add('hidden');
+            const nextBtn = document.getElementById('nextToBroadcastBtn');
+            nextBtn.disabled = false;
+            nextBtn.className = "bg-slate-900 hover:bg-black text-white font-bold text-xs px-6 py-3.5 rounded-[16px] cursor-pointer transition-all shadow-md animate-bounce mx-auto";
+            showToast("Rekaman siaran sukses disimpan! Putar hasil siaranmu sekarang! 🎬", "success");
+        }
+
+        function simulateAudioPlayback() {
+            playSfx('click');
+            if (state.isRecording) return;
+            showToast("Memulai Sesi Rekaman Virtual! Silakan membaca naskah layaknya penyiar asli! 🎙️✨", "success");
+            startVirtualRecording();
+        }
+
+        function goToBroadcastStage() {
+            document.getElementById('stage-studio').classList.add('hidden');
+            document.getElementById('stage-broadcast').classList.remove('hidden');
+
+            document.getElementById('tvNewsHeading').textContent = `Presenter Cilik: ${state.studentName}`;
+            document.getElementById('tvRunningText').textContent = `Membawakan naskah moral Pancasila: ${state.selectedTopic.title} • ${state.studentSchool}...`;
+
+            document.getElementById('tvAvatarContainer').innerHTML = state.selectedAvatar.svg;
+
+            showToast("Selamat datang di Televisi Nusantara! Klik 'Putar Siaran' untuk menonton siaran hebatmu! 📺", "success");
+        }
+
+        let animationFrameId = null;
+
+        function startLipSyncAnimation() {
+            const mouthId = `${state.selectedAvatar.id}-mouth`;
+            const mouthElement = document.getElementById(mouthId);
+
+            if (!mouthElement) return;
+
+            if (state.hasSimulatedAudio) {
+                let frameCount = 0;
+                function drawSynthesizedLip() {
+                    frameCount++;
+                    let volumeMultiplier = Math.abs(Math.sin(frameCount * 0.15)) * 14; 
+                    let silentPeriod = Math.sin(frameCount * 0.05);
+                    
+                    if (silentPeriod > 0.6) {
+                        volumeMultiplier = 2; 
+                    }
+                    
+                    mouthElement.setAttribute('ry', volumeMultiplier);
+                    animationFrameId = requestAnimationFrame(drawSynthesizedLip);
+                }
+                drawSynthesizedLip();
+            } else {
+                try {
+                    state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    state.analyserNode = state.audioContext.createAnalyser();
+                    state.analyserNode.fftSize = 256;
+
+                    state.audioElement = new Audio(state.audioUrl);
+                    state.sourceNode = state.audioContext.createMediaElementSource(state.audioElement);
+                    state.sourceNode.connect(state.analyserNode);
+                    state.analyserNode.connect(state.audioContext.destination);
+
+                    const bufferLength = state.analyserNode.frequencyBinCount;
+                    state.dataArray = new Uint8Array(bufferLength);
+
+                    state.audioElement.play();
+
+                    function updateLipSyncByVolume() {
+                        state.analyserNode.getByteFrequencyData(state.dataArray);
+                        
+                        let total = 0;
+                        for (let i = 0; i < bufferLength; i++) {
+                            total += state.dataArray[i];
+                        }
+                        let averageVolume = total / bufferLength;
+
+                        let verticalRadius = 1.5 + (averageVolume * 0.15); 
+                        if (verticalRadius > 16) verticalRadius = 16; 
+
+                        mouthElement.setAttribute('ry', verticalRadius);
+                        animationFrameId = requestAnimationFrame(updateLipSyncByVolume);
+                    }
+
+                    updateLipSyncByVolume();
+
+                    state.audioElement.onended = () => {
+                        stopBroadcastAudio();
+                        showToast("Siaran selesai diputar dengan sangat sukses! 🎉", "success");
+                        confetti({
+                            particleCount: 100,
+                            spread: 70,
+                            origin: { y: 0.8 }
+                        });
+                    };
+
+                } catch (e) {
+                    console.error("Audio Context playback analyzer error. Fallback to simulation.");
+                    state.hasSimulatedAudio = true;
+                    startLipSyncAnimation();
+                }
+            }
+        }
+
+        function stopBroadcastAudio() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            if (state.audioElement) {
+                state.audioElement.pause();
+                state.audioElement.currentTime = 0;
+            }
+
+            const mouthId = `${state.selectedAvatar.id}-mouth`;
+            const mouthElement = document.getElementById(mouthId);
+            if (mouthElement) {
+                mouthElement.setAttribute('ry', 2);
+            }
+
+            if (state.audioContext) {
+                state.audioContext.close();
+            }
+        }
+
+        function playBroadcastAudio() {
+            playSfx('fanfare');
+            setTimeout(() => {
+                startLipSyncAnimation();
+            }, 500);
+        }
+
+        function goToCertificateStage() {
+            stopBroadcastAudio();
+            
+            document.getElementById('stage-broadcast').classList.add('hidden');
+            document.getElementById('stage-certificate').classList.remove('hidden');
+
+            document.getElementById('certNameText').textContent = state.studentName;
+            document.getElementById('certSchoolText').textContent = `${state.studentSchool} • ${state.studentClass}`;
+            document.getElementById('certTopicBadge').textContent = `"${state.selectedTopic.title}"`;
+            
+            document.getElementById('certAvatarBadge').innerHTML = state.selectedAvatar.svg;
+
+            const certPhoto = document.getElementById('certStudentPhoto');
+            if (state.studentPhoto) {
+                certPhoto.src = state.studentPhoto;
+                certPhoto.parentElement.classList.remove('hidden');
+            } else {
+                certPhoto.parentElement.classList.add('hidden');
+            }
+
+            playSfx('success');
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // EXPORT CERTIFICATE TO PDF
+        function downloadCertificatePDF() {
+            showToast("Menyiapkan berkas piagam penyiar, tunggu sebentar ya... 📄", 'info');
+
+            const element = document.getElementById('printableCertificate');
+            
+            const opt = {
+                margin:       0.5,
+                filename:     `Piagam_Penyiar_Cilik_Pancasila_${state.studentName}.pdf`,
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  { scale: 3, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast("Hore! Piagam berhasil tersimpan. Selamat ya kawan hebat! 🏆", "success");
+            });
+        }
+
+        function resetApp() {
+            stopBroadcastAudio();
+
+            if (state.bgmInterval) {
+                clearInterval(state.bgmInterval);
+            }
+            state.isBgmPlaying = false;
+
+            state.studentName = "";
+            state.studentClass = "";
+            state.studentSchool = "";
+            state.studentPhoto = "";
+            state.selectedAvatar = null;
+            state.selectedTopic = null;
+            state.isRecording = false;
+            state.audioChunks = [];
+            state.audioBlob = null;
+            state.audioUrl = null;
+
+            document.getElementById('studentName').value = "";
+            document.getElementById('studentClass').value = "";
+            document.getElementById('studentSchool').value = "";
+            document.getElementById('profilePhotoPreview').classList.add('hidden');
+            document.getElementById('profilePhotoPreview').src = "";
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+
+            const stages = ['stage-welcome', 'stage-avatar', 'stage-topic', 'stage-studio', 'stage-broadcast', 'stage-certificate'];
+            stages.forEach(st => document.getElementById(st).classList.add('hidden'));
+            
+            document.getElementById('stage-welcome').classList.remove('hidden');
+            playSfx('click');
+        }
+
+        window.onload = function () {
+            state.isMute = false;
+        }
+    </script>
+</body>
+</html>
